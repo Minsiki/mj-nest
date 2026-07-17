@@ -23,12 +23,7 @@ export default async function AssetDetailPage({
   return (
     <main className="flex flex-1 flex-col gap-4 px-5 pt-8">
       <section className="rounded-3xl bg-white p-5">
-        <UpdateOwnerForm
-          assetId={asset.id}
-          ownerId={asset.ownerId}
-          ownerName={asset.ownerName}
-          owners={owners}
-        />
+        <UpdateOwnerForm assetId={asset.id} ownerId={asset.ownerId} owners={owners} />
         <h1 className="mt-1 text-xl font-bold text-gray-900">{asset.name}</h1>
         <p className="mt-3 text-[28px] font-bold tracking-tight text-gray-900">
           {asset.currentValue.toLocaleString('ko-KR')}

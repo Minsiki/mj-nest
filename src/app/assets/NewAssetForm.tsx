@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createAsset } from '@/lib/assets/actions';
 import type { Owner } from '@/lib/assets/queries';
 import { formatNumberInput, parseNumberInput } from '@/lib/format';
+import { Select } from '../ui/Select';
 
 const categoryOptions = [
   { value: 'cash', label: '현금' },
@@ -59,13 +60,13 @@ export function NewAssetForm({ owners }: { owners: Owner[] }) {
         <label htmlFor="category" className="text-xs font-medium text-gray-500">
           카테고리
         </label>
-        <select id="category" name="category" required className={inputClass}>
+        <Select id="category" name="category" required>
           {categoryOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -89,13 +90,13 @@ export function NewAssetForm({ owners }: { owners: Owner[] }) {
         <label htmlFor="ownerId" className="text-xs font-medium text-gray-500">
           소유자
         </label>
-        <select id="ownerId" name="ownerId" required className={inputClass}>
+        <Select id="ownerId" name="ownerId" required>
           {owners.map((owner) => (
             <option key={owner.id} value={owner.id}>
               {owner.displayName}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="flex flex-col gap-1.5">
