@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
-import { getAssetById, getAssetHistory } from '@/lib/assets/queries';
+import { getAssetById, getAssetHistory, listOwners } from '@/lib/assets/queries';
 import { UpdateValueForm } from './UpdateValueForm';
+import { UpdateOwnerForm } from './UpdateOwnerForm';
 import { DeleteAssetButton } from './DeleteAssetButton';
 
 export default async function AssetDetailPage({
@@ -14,12 +15,20 @@ export default async function AssetDetailPage({
     notFound();
   }
 
-  const history = [...(await getAssetHistory(id))].reverse();
+  const [history, owners] = await Promise.all([
+    getAssetHistory(id).then((points) => [...points].reverse()),
+    listOwners(),
+  ]);
 
   return (
     <main className="flex flex-1 flex-col gap-4 px-5 pt-8">
       <section className="rounded-3xl bg-white p-5">
-        <p className="text-sm font-medium text-gray-500">{asset.ownerName}</p>
+        <UpdateOwnerForm
+          assetId={asset.id}
+          ownerId={asset.ownerId}
+          ownerName={asset.ownerName}
+          owners={owners}
+        />
         <h1 className="mt-1 text-xl font-bold text-gray-900">{asset.name}</h1>
         <p className="mt-3 text-[28px] font-bold tracking-tight text-gray-900">
           {asset.currentValue.toLocaleString('ko-KR')}

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { updateAssetValue } from '@/lib/assets/actions';
+import { formatNumberInput, parseNumberInput } from '@/lib/format';
 
 export function UpdateValueForm({
   assetId,
@@ -12,6 +13,7 @@ export function UpdateValueForm({
   currentValue: number;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [displayValue, setDisplayValue] = useState(currentValue.toLocaleString('ko-KR'));
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -20,7 +22,10 @@ export function UpdateValueForm({
       action={(formData) => {
         setError(null);
         startTransition(async () => {
-          const result = await updateAssetValue(assetId, Number(formData.get('value')));
+          const result = await updateAssetValue(
+            assetId,
+            parseNumberInput(String(formData.get('value') ?? ''))
+          );
           if (!result.success) {
             setError(result.error ?? '알 수 없는 오류가 발생했습니다');
             return;
@@ -31,11 +36,12 @@ export function UpdateValueForm({
       className="mt-3 flex flex-wrap items-center gap-2"
     >
       <input
-        type="number"
+        type="text"
+        inputMode="numeric"
         name="value"
-        min="0"
-        defaultValue={currentValue}
         required
+        value={displayValue}
+        onChange={(e) => setDisplayValue(formatNumberInput(e.target.value))}
         className="flex-1 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-blue-500"
       />
       <button

@@ -15,6 +15,8 @@ export interface AssetsRepository {
 
   updateAssetValue(assetId: string, value: number): Promise<{ error: string } | null>;
 
+  updateAssetOwner(assetId: string, ownerId: string): Promise<{ error: string } | null>;
+
   deleteAsset(assetId: string): Promise<{ error: string } | null>;
 }
 
@@ -52,6 +54,15 @@ export function createSupabaseAssetsRepository(): AssetsRepository {
       const { error } = await supabase
         .from('assets')
         .update({ current_value: value, updated_at: new Date().toISOString() })
+        .eq('id', assetId);
+      return error ? { error: error.message } : null;
+    },
+
+    async updateAssetOwner(assetId, ownerId) {
+      const supabase = await createClient();
+      const { error } = await supabase
+        .from('assets')
+        .update({ owner_id: ownerId, updated_at: new Date().toISOString() })
         .eq('id', assetId);
       return error ? { error: error.message } : null;
     },

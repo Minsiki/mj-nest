@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   performCreateAsset,
   performUpdateAssetValue,
+  performUpdateAssetOwner,
   performDeleteAsset,
 } from '../src/lib/assets/actions';
 import type { AssetsRepository } from '../src/lib/assets/repository';
@@ -11,6 +12,7 @@ function createFakeRepo(overrides: Partial<AssetsRepository> = {}) {
     insertAsset: [] as unknown[],
     insertHistory: [] as unknown[],
     updateAssetValue: [] as unknown[],
+    updateAssetOwner: [] as unknown[],
     deleteAsset: [] as unknown[],
   };
 
@@ -25,6 +27,10 @@ function createFakeRepo(overrides: Partial<AssetsRepository> = {}) {
     },
     updateAssetValue: async (assetId, value) => {
       calls.updateAssetValue.push({ assetId, value });
+      return null;
+    },
+    updateAssetOwner: async (assetId, ownerId) => {
+      calls.updateAssetOwner.push({ assetId, ownerId });
       return null;
     },
     deleteAsset: async (assetId) => {
@@ -89,6 +95,32 @@ describe('performUpdateAssetValue', () => {
     expect(result.success).toBe(false);
     expect(calls.updateAssetValue).toHaveLength(0);
     expect(calls.insertHistory).toHaveLength(0);
+  });
+});
+
+describe('performUpdateAssetOwner', () => {
+  it('소유자를 변경한다', async () => {
+    const { repo, calls } = createFakeRepo();
+
+    const result = await performUpdateAssetOwner(
+      repo,
+      'asset-1',
+      '11111111-1111-4111-8111-111111111111'
+    );
+
+    expect(result.success).toBe(true);
+    expect(calls.updateAssetOwner).toEqual([
+      { assetId: 'asset-1', ownerId: '11111111-1111-4111-8111-111111111111' },
+    ]);
+  });
+
+  it('유효하지 않은 UUID면 실패하고 repository를 호출하지 않는다', async () => {
+    const { repo, calls } = createFakeRepo();
+
+    const result = await performUpdateAssetOwner(repo, 'asset-1', 'not-a-uuid');
+
+    expect(result.success).toBe(false);
+    expect(calls.updateAssetOwner).toHaveLength(0);
   });
 });
 

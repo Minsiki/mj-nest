@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createAsset } from '@/lib/assets/actions';
 import type { Owner } from '@/lib/assets/queries';
+import { formatNumberInput, parseNumberInput } from '@/lib/format';
 
 const categoryOptions = [
   { value: 'cash', label: '현금' },
@@ -18,6 +19,7 @@ const inputClass =
 
 export function NewAssetForm({ owners }: { owners: Owner[] }) {
   const [error, setError] = useState<string | null>(null);
+  const [displayValue, setDisplayValue] = useState('');
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -29,7 +31,7 @@ export function NewAssetForm({ owners }: { owners: Owner[] }) {
           const result = await createAsset({
             name: String(formData.get('name') ?? ''),
             category: formData.get('category') as (typeof categoryOptions)[number]['value'],
-            currentValue: Number(formData.get('currentValue')),
+            currentValue: parseNumberInput(String(formData.get('currentValue') ?? '')),
             currency: 'KRW',
             ownerId: String(formData.get('ownerId') ?? ''),
             notes: String(formData.get('notes') ?? '') || undefined,
@@ -40,6 +42,7 @@ export function NewAssetForm({ owners }: { owners: Owner[] }) {
             return;
           }
 
+          setDisplayValue('');
           router.refresh();
         });
       }}
@@ -71,10 +74,12 @@ export function NewAssetForm({ owners }: { owners: Owner[] }) {
         </label>
         <input
           id="currentValue"
-          type="number"
+          type="text"
+          inputMode="numeric"
           name="currentValue"
-          min="0"
           required
+          value={displayValue}
+          onChange={(e) => setDisplayValue(formatNumberInput(e.target.value))}
           className={inputClass}
           placeholder="0"
         />

@@ -63,6 +63,24 @@ export async function performUpdateAssetValue(
   return { success: true };
 }
 
+export async function performUpdateAssetOwner(
+  repo: AssetsRepository,
+  assetId: string,
+  ownerId: string
+): Promise<ActionResult> {
+  const parsedOwnerId = assetInputSchema.shape.ownerId.safeParse(ownerId);
+  if (!parsedOwnerId.success) {
+    return { success: false, error: parsedOwnerId.error.issues[0].message };
+  }
+
+  const result = await repo.updateAssetOwner(assetId, parsedOwnerId.data);
+  if (result) {
+    return { success: false, error: result.error };
+  }
+
+  return { success: true };
+}
+
 export async function performDeleteAsset(
   repo: AssetsRepository,
   assetId: string
@@ -113,6 +131,22 @@ export async function updateAssetValue(assetId: string, newValue: number): Promi
     revalidatePath(`/assets/${assetId}`);
     revalidatePath('/dashboard');
     revalidatePath('/trends');
+  }
+  return result;
+}
+
+export async function updateAssetOwner(assetId: string, ownerId: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return { success: false, error: '인증이 필요합니다' };
+  }
+
+  const result = await performUpdateAssetOwner(createSupabaseAssetsRepository(), assetId, ownerId);
+  if (result.success) {
+    revalidatePath('/assets');
+    revalidatePath(`/assets/${assetId}`);
+    revalidatePath('/dashboard');
   }
   return result;
 }
