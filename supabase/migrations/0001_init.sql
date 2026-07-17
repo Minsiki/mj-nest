@@ -14,6 +14,7 @@ create table assets (
   current_value numeric not null check (current_value >= 0),
   currency text not null default 'KRW',
   notes text,
+  deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

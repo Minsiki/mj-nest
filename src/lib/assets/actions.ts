@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { assetInputSchema, type AssetInput } from '@/lib/validation/asset';
 import { createSupabaseAssetsRepository, type AssetsRepository } from './repository';
+import { createClient } from '@/lib/supabase/server';
 
 export interface ActionResult {
   success: boolean;
@@ -70,10 +71,22 @@ export async function performDeleteAsset(
   if (result) {
     return { success: false, error: result.error };
   }
+
+  const historyResult = await repo.insertHistory(assetId, 0);
+  if (historyResult) {
+    return { success: false, error: historyResult.error };
+  }
+
   return { success: true };
 }
 
 export async function createAsset(input: AssetInput): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return { success: false, error: '인증이 필요합니다' };
+  }
+
   const result = await performCreateAsset(createSupabaseAssetsRepository(), input);
   if (result.success) {
     revalidatePath('/assets');
@@ -84,6 +97,12 @@ export async function createAsset(input: AssetInput): Promise<ActionResult> {
 }
 
 export async function updateAssetValue(assetId: string, newValue: number): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return { success: false, error: '인증이 필요합니다' };
+  }
+
   const result = await performUpdateAssetValue(
     createSupabaseAssetsRepository(),
     assetId,
@@ -99,6 +118,12 @@ export async function updateAssetValue(assetId: string, newValue: number): Promi
 }
 
 export async function deleteAsset(assetId: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return { success: false, error: '인증이 필요합니다' };
+  }
+
   const result = await performDeleteAsset(createSupabaseAssetsRepository(), assetId);
   if (result.success) {
     revalidatePath('/assets');

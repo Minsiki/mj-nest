@@ -70,6 +70,7 @@ export async function listAssets(): Promise<AssetListItem[]> {
   const { data, error } = await supabase
     .from('assets')
     .select(ASSET_SELECT)
+    .is('deleted_at', null)
     .order('updated_at', { ascending: false })
     .returns<AssetRow[]>();
 
@@ -83,6 +84,7 @@ export async function getAssetById(id: string): Promise<AssetListItem | null> {
     .from('assets')
     .select(ASSET_SELECT)
     .eq('id', id)
+    .is('deleted_at', null)
     .maybeSingle()
     .returns<AssetRow | null>();
 

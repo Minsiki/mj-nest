@@ -58,7 +58,10 @@ export function createSupabaseAssetsRepository(): AssetsRepository {
 
     async deleteAsset(assetId) {
       const supabase = await createClient();
-      const { error } = await supabase.from('assets').delete().eq('id', assetId);
+      const { error } = await supabase
+        .from('assets')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', assetId);
       return error ? { error: error.message } : null;
     },
   };

@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { performCreateAsset, performUpdateAssetValue } from '../src/lib/assets/actions';
+import {
+  performCreateAsset,
+  performUpdateAssetValue,
+  performDeleteAsset,
+} from '../src/lib/assets/actions';
 import type { AssetsRepository } from '../src/lib/assets/repository';
 
 function createFakeRepo(overrides: Partial<AssetsRepository> = {}) {
@@ -7,6 +11,7 @@ function createFakeRepo(overrides: Partial<AssetsRepository> = {}) {
     insertAsset: [] as unknown[],
     insertHistory: [] as unknown[],
     updateAssetValue: [] as unknown[],
+    deleteAsset: [] as unknown[],
   };
 
   const repo: AssetsRepository = {
@@ -22,7 +27,10 @@ function createFakeRepo(overrides: Partial<AssetsRepository> = {}) {
       calls.updateAssetValue.push({ assetId, value });
       return null;
     },
-    deleteAsset: async () => null,
+    deleteAsset: async (assetId) => {
+      calls.deleteAsset.push({ assetId });
+      return null;
+    },
     ...overrides,
   };
 
@@ -81,5 +89,16 @@ describe('performUpdateAssetValue', () => {
     expect(result.success).toBe(false);
     expect(calls.updateAssetValue).toHaveLength(0);
     expect(calls.insertHistory).toHaveLength(0);
+  });
+});
+
+describe('performDeleteAsset', () => {
+  it('자산을 삭제하고 이력에 0원을 기록한다', async () => {
+    const { repo, calls } = createFakeRepo();
+
+    const result = await performDeleteAsset(repo, 'asset-1');
+
+    expect(result.success).toBe(true);
+    expect(calls.insertHistory).toEqual([{ assetId: 'asset-1', value: 0 }]);
   });
 });
