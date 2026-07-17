@@ -2,6 +2,9 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import { deleteAsset } from '@/lib/assets/actions';
 
 export function DeleteAssetButton({ assetId }: { assetId: string }) {
@@ -10,9 +13,10 @@ export function DeleteAssetButton({ assetId }: { assetId: string }) {
   const router = useRouter();
 
   return (
-    <div className="pb-4">
-      <button
-        type="button"
+    <Box sx={{ pb: 2 }}>
+      <Button
+        fullWidth
+        color="error"
         disabled={isPending}
         onClick={() => {
           if (!confirm('이 자산을 삭제할까요?')) return;
@@ -26,15 +30,14 @@ export function DeleteAssetButton({ assetId }: { assetId: string }) {
             router.push('/assets');
           });
         }}
-        className="w-full rounded-2xl py-3.5 text-sm font-semibold text-red-500 transition-colors active:bg-red-500/10 disabled:opacity-50"
       >
         {isPending ? '삭제 중...' : '자산 삭제'}
-      </button>
+      </Button>
       {error && (
-        <p role="alert" className="mt-1 text-center text-xs font-medium text-red-500">
+        <Typography variant="caption" color="error" sx={{ display: 'block', textAlign: 'center', mt: 0.5 }}>
           {error}
-        </p>
+        </Typography>
       )}
-    </div>
+    </Box>
   );
 }

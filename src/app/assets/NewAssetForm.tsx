@@ -2,10 +2,14 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
+import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
 import { createAsset } from '@/lib/assets/actions';
 import type { Owner } from '@/lib/assets/queries';
 import { formatNumberInput, parseNumberInput } from '@/lib/format';
-import { Select } from '../ui/Select';
 
 const categoryOptions = [
   { value: 'cash', label: '현금' },
@@ -15,9 +19,6 @@ const categoryOptions = [
   { value: 'other', label: '기타' },
 ] as const;
 
-const inputClass =
-  'rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-blue-500';
-
 export function NewAssetForm({ owners }: { owners: Owner[] }) {
   const [error, setError] = useState<string | null>(null);
   const [displayValue, setDisplayValue] = useState('');
@@ -25,8 +26,11 @@ export function NewAssetForm({ owners }: { owners: Owner[] }) {
   const router = useRouter();
 
   return (
-    <form
-      action={(formData) => {
+    <Stack
+      component="form"
+      spacing={2}
+      sx={{ mt: 2 }}
+      action={(formData: FormData) => {
         setError(null);
         startTransition(async () => {
           const result = await createAsset({
@@ -47,78 +51,43 @@ export function NewAssetForm({ owners }: { owners: Owner[] }) {
           router.refresh();
         });
       }}
-      className="mt-4 flex flex-col gap-3"
     >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="name" className="text-xs font-medium text-gray-500">
-          이름
-        </label>
-        <input id="name" type="text" name="name" required className={inputClass} placeholder="예: 주택청약" />
-      </div>
+      <TextField label="이름" name="name" required fullWidth placeholder="예: 주택청약" />
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="category" className="text-xs font-medium text-gray-500">
-          카테고리
-        </label>
-        <Select id="category" name="category" required>
-          {categoryOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <TextField label="카테고리" name="category" select required fullWidth defaultValue="cash">
+        {categoryOptions.map((opt) => (
+          <MenuItem key={opt.value} value={opt.value}>
+            {opt.label}
+          </MenuItem>
+        ))}
+      </TextField>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="currentValue" className="text-xs font-medium text-gray-500">
-          현재 값 (원)
-        </label>
-        <input
-          id="currentValue"
-          type="text"
-          inputMode="numeric"
-          name="currentValue"
-          required
-          value={displayValue}
-          onChange={(e) => setDisplayValue(formatNumberInput(e.target.value))}
-          className={inputClass}
-          placeholder="0"
-        />
-      </div>
+      <TextField
+        label="현재 값 (원)"
+        name="currentValue"
+        required
+        fullWidth
+        placeholder="0"
+        slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+        value={displayValue}
+        onChange={(e) => setDisplayValue(formatNumberInput(e.target.value))}
+      />
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="ownerId" className="text-xs font-medium text-gray-500">
-          소유자
-        </label>
-        <Select id="ownerId" name="ownerId" required>
-          {owners.map((owner) => (
-            <option key={owner.id} value={owner.id}>
-              {owner.displayName}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <TextField label="소유자" name="ownerId" select required fullWidth defaultValue={owners[0]?.id ?? ''}>
+        {owners.map((owner) => (
+          <MenuItem key={owner.id} value={owner.id}>
+            {owner.displayName}
+          </MenuItem>
+        ))}
+      </TextField>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="notes" className="text-xs font-medium text-gray-500">
-          메모
-        </label>
-        <input id="notes" type="text" name="notes" className={inputClass} placeholder="선택 사항" />
-      </div>
+      <TextField label="메모" name="notes" fullWidth placeholder="선택 사항" />
 
-      {error && (
-        <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm font-medium text-red-500">
-          {error}
-        </p>
-      )}
+      {error && <Alert severity="error">{error}</Alert>}
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="mt-2 rounded-2xl bg-blue-500 py-3.5 text-sm font-bold text-white transition-colors active:bg-blue-600 disabled:opacity-50"
-      >
+      <Button type="submit" variant="contained" size="large" fullWidth disabled={isPending} sx={{ py: 1.5 }}>
         {isPending ? '저장 중...' : '등록하기'}
-      </button>
-    </form>
+      </Button>
+    </Stack>
   );
 }

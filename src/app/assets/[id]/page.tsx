@@ -1,4 +1,10 @@
 import { notFound } from 'next/navigation';
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Typography from '@mui/material/Typography';
+import Stack from '@mui/material/Stack';
+import Divider from '@mui/material/Divider';
 import { getAssetById, getAssetHistory, listOwners } from '@/lib/assets/queries';
 import { UpdateValueForm } from './UpdateValueForm';
 import { UpdateOwnerForm } from './UpdateOwnerForm';
@@ -21,38 +27,56 @@ export default async function AssetDetailPage({
   ]);
 
   return (
-    <main className="flex flex-1 flex-col gap-4 px-5 pt-8">
-      <section className="rounded-3xl bg-white p-5">
-        <UpdateOwnerForm assetId={asset.id} ownerId={asset.ownerId} owners={owners} />
-        <h1 className="mt-1 text-xl font-bold text-gray-900">{asset.name}</h1>
-        <p className="mt-3 text-[28px] font-bold tracking-tight text-gray-900">
-          {asset.currentValue.toLocaleString('ko-KR')}
-          <span className="text-lg font-semibold text-gray-500">원</span>
-        </p>
-      </section>
+    <Box component="main" sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, px: 2.5, pt: 2 }}>
+      <Card>
+        <CardContent>
+          <UpdateOwnerForm assetId={asset.id} ownerId={asset.ownerId} owners={owners} />
+          <Typography variant="h6" sx={{ fontWeight: 700, mt: 1.5 }}>
+            {asset.name}
+          </Typography>
+          <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
+            {asset.currentValue.toLocaleString('ko-KR')}
+            <Typography component="span" variant="h6" color="text.secondary" sx={{ fontWeight: 600 }}>
+              원
+            </Typography>
+          </Typography>
+        </CardContent>
+      </Card>
 
-      <section className="rounded-3xl bg-white p-5">
-        <h2 className="text-sm font-bold text-gray-900">값 수정</h2>
-        <UpdateValueForm assetId={asset.id} currentValue={asset.currentValue} />
-      </section>
+      <Card>
+        <CardContent>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            값 수정
+          </Typography>
+          <UpdateValueForm assetId={asset.id} currentValue={asset.currentValue} />
+        </CardContent>
+      </Card>
 
-      <section className="rounded-3xl bg-white p-5">
-        <h2 className="text-sm font-bold text-gray-900">값 변화 히스토리</h2>
-        <ul className="mt-3 flex flex-col divide-y divide-gray-100">
-          {history.map((point) => (
-            <li key={point.recordedAt} className="flex items-center justify-between py-2.5 text-sm">
-              <span className="text-gray-500">
-                {new Date(point.recordedAt).toLocaleString('ko-KR')}
-              </span>
-              <span className="font-semibold text-gray-900">
-                {point.value.toLocaleString('ko-KR')}원
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Card>
+        <CardContent>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            값 변화 히스토리
+          </Typography>
+          <Stack divider={<Divider />} sx={{ mt: 1 }}>
+            {history.map((point) => (
+              <Stack
+                key={point.recordedAt}
+                direction="row"
+                sx={{ alignItems: 'center', justifyContent: 'space-between', py: 1.25 }}
+              >
+                <Typography variant="body2" color="text.secondary">
+                  {new Date(point.recordedAt).toLocaleString('ko-KR')}
+                </Typography>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  {point.value.toLocaleString('ko-KR')}원
+                </Typography>
+              </Stack>
+            ))}
+          </Stack>
+        </CardContent>
+      </Card>
 
       <DeleteAssetButton assetId={asset.id} />
-    </main>
+    </Box>
   );
 }

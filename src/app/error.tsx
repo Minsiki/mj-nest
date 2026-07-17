@@ -1,5 +1,9 @@
 'use client';
 
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+
 export default function Error({
   error,
   reset,
@@ -8,16 +12,29 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-      <span className="text-4xl">⚠️</span>
-      <h1 className="text-lg font-bold text-gray-900">문제가 발생했어요</h1>
-      <p className="text-sm text-gray-500">{error.message}</p>
-      <button
-        onClick={() => reset()}
-        className="mt-3 rounded-2xl bg-blue-500 px-6 py-3 text-sm font-bold text-white active:bg-blue-600"
-      >
+    <Box
+      component="main"
+      sx={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 1.5,
+        px: 3,
+        textAlign: 'center',
+      }}
+    >
+      <Typography variant="h4">⚠️</Typography>
+      <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+        문제가 발생했어요
+      </Typography>
+      <Typography variant="body2" color="text.secondary">
+        {error.message}
+      </Typography>
+      <Button variant="contained" onClick={() => reset()} sx={{ mt: 1.5, px: 4 }}>
         다시 시도
-      </button>
-    </main>
+      </Button>
+    </Box>
   );
 }

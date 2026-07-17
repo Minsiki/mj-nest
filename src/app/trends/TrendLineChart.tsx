@@ -14,12 +14,7 @@ export function TrendLineChart({ data }: { data: { date: string; totalValue: num
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} stroke="#f2f4f6" />
-        <XAxis
-          dataKey="date"
-          tick={{ fontSize: 11, fill: '#8b95a1' }}
-          axisLine={false}
-          tickLine={false}
-        />
+        <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#8b95a1' }} axisLine={false} tickLine={false} />
         <YAxis
           tickFormatter={(v: number) => v.toLocaleString('ko-KR')}
           tick={{ fontSize: 11, fill: '#8b95a1' }}
@@ -31,13 +26,7 @@ export function TrendLineChart({ data }: { data: { date: string; totalValue: num
           formatter={(value: TooltipValueType | undefined) => `${Number(value).toLocaleString('ko-KR')}원`}
           contentStyle={{ borderRadius: 16, border: '1px solid #f2f4f6', fontSize: 13 }}
         />
-        <Area
-          type="monotone"
-          dataKey="totalValue"
-          stroke="#3182f6"
-          strokeWidth={2.5}
-          fill="url(#trendFill)"
-        />
+        <Area type="monotone" dataKey="totalValue" stroke="#3182f6" strokeWidth={2.5} fill="url(#trendFill)" />
       </AreaChart>
     </ResponsiveContainer>
   );

@@ -2,9 +2,12 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import TextField from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
+import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
 import { updateAssetOwner } from '@/lib/assets/actions';
 import type { Owner } from '@/lib/assets/queries';
-import { Select } from '../../ui/Select';
 
 export function UpdateOwnerForm({
   assetId,
@@ -20,9 +23,10 @@ export function UpdateOwnerForm({
   const router = useRouter();
 
   return (
-    <div className="flex w-fit flex-col gap-1">
-      <span className="text-xs font-medium text-gray-400">소유자</span>
-      <Select
+    <Box sx={{ width: 'fit-content' }}>
+      <TextField
+        select
+        size="small"
         defaultValue={ownerId}
         disabled={isPending}
         onChange={(e) => {
@@ -37,15 +41,23 @@ export function UpdateOwnerForm({
             router.refresh();
           });
         }}
-        className="!py-2 !text-sm !font-medium !text-gray-500"
+        slotProps={{
+          select: {
+            sx: { fontSize: 14, fontWeight: 500, color: 'text.secondary', py: 0.5 },
+          },
+        }}
       >
         {owners.map((owner) => (
-          <option key={owner.id} value={owner.id}>
+          <MenuItem key={owner.id} value={owner.id}>
             {owner.displayName}
-          </option>
+          </MenuItem>
         ))}
-      </Select>
-      {error && <p role="alert" className="text-xs font-medium text-red-500">{error}</p>}
-    </div>
+      </TextField>
+      {error && (
+        <Typography variant="caption" color="error" sx={{ display: 'block', mt: 0.5 }}>
+          {error}
+        </Typography>
+      )}
+    </Box>
   );
 }

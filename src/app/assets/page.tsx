@@ -1,4 +1,11 @@
 import Link from 'next/link';
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Typography from '@mui/material/Typography';
+import Stack from '@mui/material/Stack';
+import Divider from '@mui/material/Divider';
+import ButtonBase from '@mui/material/ButtonBase';
 import { listAssets, listOwners } from '@/lib/assets/queries';
 import type { AssetCategory } from '@/lib/validation/asset';
 import { NewAssetForm } from './NewAssetForm';
@@ -15,45 +22,73 @@ export default async function AssetsPage() {
   const [assets, owners] = await Promise.all([listAssets(), listOwners()]);
 
   return (
-    <main className="flex flex-1 flex-col gap-4 px-5 pt-8">
-      <h1 className="text-xl font-bold text-gray-900">자산 목록</h1>
+    <Box component="main" sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, px: 2.5, pt: 2 }}>
+      <Typography variant="h6" sx={{ fontWeight: 700 }}>
+        자산 목록
+      </Typography>
 
-      <section className="rounded-3xl bg-white p-2">
-        {assets.length === 0 ? (
-          <p className="py-8 text-center text-sm text-gray-400">등록된 자산이 없어요</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-gray-100">
-            {assets.map((asset) => (
-              <li key={asset.id}>
-                <Link
+      <Card>
+        <CardContent sx={{ p: 1 }}>
+          {assets.length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
+              등록된 자산이 없어요
+            </Typography>
+          ) : (
+            <Stack divider={<Divider />}>
+              {assets.map((asset) => (
+                <ButtonBase
+                  key={asset.id}
+                  component={Link}
                   href={`/assets/${asset.id}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl px-3 py-3.5 transition-colors active:bg-gray-50"
+                  sx={{ borderRadius: 2, justifyContent: 'flex-start', px: 1.5, py: 1.5 }}
                 >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gray-100 text-lg">
-                      {categoryMeta[asset.category].icon}
-                    </span>
-                    <span className="flex flex-col">
-                      <span className="text-sm font-semibold text-gray-900">{asset.name}</span>
-                      <span className="text-xs text-gray-500">
-                        {categoryMeta[asset.category].label} · {asset.ownerName}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="text-sm font-bold text-gray-900">
-                    {asset.currentValue.toLocaleString('ko-KR')}원
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  <Stack
+                    direction="row"
+                    sx={{ alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
+                  >
+                    <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 2.5,
+                          bgcolor: 'grey.100',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: 18,
+                        }}
+                      >
+                        {categoryMeta[asset.category].icon}
+                      </Box>
+                      <Stack sx={{ alignItems: 'flex-start' }}>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                          {asset.name}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {categoryMeta[asset.category].label} · {asset.ownerName}
+                        </Typography>
+                      </Stack>
+                    </Stack>
+                    <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                      {asset.currentValue.toLocaleString('ko-KR')}원
+                    </Typography>
+                  </Stack>
+                </ButtonBase>
+              ))}
+            </Stack>
+          )}
+        </CardContent>
+      </Card>
 
-      <section className="rounded-3xl bg-white p-5">
-        <h2 className="text-base font-bold text-gray-900">새 자산 등록</h2>
-        <NewAssetForm owners={owners} />
-      </section>
-    </main>
+      <Card>
+        <CardContent>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+            새 자산 등록
+          </Typography>
+          <NewAssetForm owners={owners} />
+        </CardContent>
+      </Card>
+    </Box>
   );
 }

@@ -1,3 +1,9 @@
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import Alert from '@mui/material/Alert';
 import { signIn } from './actions';
 
 export default async function LoginPage({
@@ -8,54 +14,34 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <main className="flex flex-1 flex-col justify-center px-6 py-12">
-      <div className="mb-10">
-        <h1 className="text-2xl font-bold text-gray-900">MJ Nest</h1>
-        <p className="mt-2 text-sm text-gray-500">우리 부부의 자산을 한눈에</p>
-      </div>
+    <Box
+      component="main"
+      sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', px: 3, py: 6 }}
+    >
+      <Box sx={{ mb: 5 }}>
+        <Typography variant="h5" color="text.primary" sx={{ fontWeight: 700 }}>
+          MJ Nest
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          우리 부부의 자산을 한눈에
+        </Typography>
+      </Box>
 
-      <form action={signIn} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="text-sm font-medium text-gray-700">
-            이메일
-          </label>
-          <input
-            id="email"
-            type="email"
-            name="email"
-            required
-            className="rounded-2xl border border-gray-200 bg-white px-4 py-3.5 text-base text-gray-900 outline-none placeholder:text-gray-400 focus:border-blue-500"
-            placeholder="you@example.com"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="password" className="text-sm font-medium text-gray-700">
-            비밀번호
-          </label>
-          <input
-            id="password"
-            type="password"
-            name="password"
-            required
-            className="rounded-2xl border border-gray-200 bg-white px-4 py-3.5 text-base text-gray-900 outline-none placeholder:text-gray-400 focus:border-blue-500"
-            placeholder="••••••••"
-          />
-        </div>
-
-        {error && (
-          <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm font-medium text-red-500">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          className="mt-4 rounded-2xl bg-blue-500 py-4 text-base font-bold text-white transition-colors active:bg-blue-600"
-        >
+      <Stack component="form" action={signIn} spacing={2}>
+        <TextField label="이메일" name="email" type="email" required fullWidth autoComplete="email" />
+        <TextField
+          label="비밀번호"
+          name="password"
+          type="password"
+          required
+          fullWidth
+          autoComplete="current-password"
+        />
+        {error && <Alert severity="error">{error}</Alert>}
+        <Button type="submit" variant="contained" size="large" fullWidth sx={{ mt: 1, py: 1.5 }}>
           로그인
-        </button>
-      </form>
-    </main>
+        </Button>
+      </Stack>
+    </Box>
   );
 }

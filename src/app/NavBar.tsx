@@ -1,39 +1,52 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import Paper from '@mui/material/Paper';
+import BottomNavigation from '@mui/material/BottomNavigation';
+import BottomNavigationAction from '@mui/material/BottomNavigationAction';
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import AccountBalanceWalletRoundedIcon from '@mui/icons-material/AccountBalanceWalletRounded';
+import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
 
 const navItems = [
-  { href: '/dashboard', label: '홈', icon: '🏠' },
-  { href: '/assets', label: '자산', icon: '💰' },
-  { href: '/trends', label: '추이', icon: '📈' },
+  { href: '/dashboard', label: '홈', icon: <HomeRoundedIcon /> },
+  { href: '/assets', label: '자산', icon: <AccountBalanceWalletRoundedIcon /> },
+  { href: '/trends', label: '추이', icon: <TrendingUpRoundedIcon /> },
 ] as const;
 
 export function NavBar() {
   const pathname = usePathname();
+  const router = useRouter();
 
   if (pathname === '/login') return null;
 
+  const activeIndex = navItems.findIndex((item) => pathname?.startsWith(item.href));
+
   return (
-    <nav className="fixed bottom-0 left-1/2 z-50 w-full max-w-md -translate-x-1/2 border-t border-gray-100 bg-white/90 backdrop-blur-md">
-      <ul className="flex items-center justify-around py-2">
-        {navItems.map((item) => {
-          const active = pathname?.startsWith(item.href);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className={`flex flex-col items-center gap-1 rounded-2xl px-5 py-1.5 text-xs font-medium transition-colors ${
-                  active ? 'text-blue-500' : 'text-gray-400'
-                }`}
-              >
-                <span className="text-lg">{item.icon}</span>
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <Paper
+      elevation={0}
+      sx={{
+        position: 'fixed',
+        bottom: 0,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '100%',
+        maxWidth: 480,
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 0,
+        zIndex: 50,
+      }}
+    >
+      <BottomNavigation
+        showLabels
+        value={activeIndex === -1 ? false : activeIndex}
+        onChange={(_, newValue: number) => router.push(navItems[newValue].href)}
+      >
+        {navItems.map((item) => (
+          <BottomNavigationAction key={item.href} label={item.label} icon={item.icon} />
+        ))}
+      </BottomNavigation>
+    </Paper>
   );
 }

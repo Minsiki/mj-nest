@@ -2,6 +2,10 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
 import { updateAssetValue } from '@/lib/assets/actions';
 import { formatNumberInput, parseNumberInput } from '@/lib/format';
 
@@ -18,8 +22,11 @@ export function UpdateValueForm({
   const router = useRouter();
 
   return (
-    <form
-      action={(formData) => {
+    <Stack
+      component="form"
+      spacing={1.5}
+      sx={{ mt: 1.5 }}
+      action={(formData: FormData) => {
         setError(null);
         startTransition(async () => {
           const result = await updateAssetValue(
@@ -33,29 +40,22 @@ export function UpdateValueForm({
           router.refresh();
         });
       }}
-      className="mt-3 flex flex-wrap items-center gap-2"
     >
-      <input
-        type="text"
-        inputMode="numeric"
-        name="value"
-        required
-        value={displayValue}
-        onChange={(e) => setDisplayValue(formatNumberInput(e.target.value))}
-        className="flex-1 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-blue-500"
-      />
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded-2xl bg-blue-500 px-5 py-3 text-sm font-bold text-white transition-colors active:bg-blue-600 disabled:opacity-50"
-      >
-        {isPending ? '저장 중' : '수정'}
-      </button>
-      {error && (
-        <p role="alert" className="mt-1 w-full basis-full text-xs font-medium text-red-500">
-          {error}
-        </p>
-      )}
-    </form>
+      <Stack direction="row" spacing={1}>
+        <TextField
+          name="value"
+          required
+          fullWidth
+          size="small"
+          slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+          value={displayValue}
+          onChange={(e) => setDisplayValue(formatNumberInput(e.target.value))}
+        />
+        <Button type="submit" variant="contained" disabled={isPending} sx={{ px: 3 }}>
+          {isPending ? '저장 중' : '수정'}
+        </Button>
+      </Stack>
+      {error && <Alert severity="error">{error}</Alert>}
+    </Stack>
   );
 }
