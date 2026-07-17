@@ -8,7 +8,7 @@ describe('assetInputSchema', () => {
       category: 'savings',
       currentValue: 1000000,
       currency: 'KRW',
-      ownerId: '11111111-1111-1111-1111-111111111111',
+      ownerId: '11111111-1111-4111-8111-111111111111',
     });
 
     expect(result.success).toBe(true);
@@ -20,7 +20,7 @@ describe('assetInputSchema', () => {
       category: 'savings',
       currentValue: 1000000,
       currency: 'KRW',
-      ownerId: '11111111-1111-1111-1111-111111111111',
+      ownerId: '11111111-1111-4111-8111-111111111111',
     });
 
     expect(result.success).toBe(false);
@@ -32,7 +32,7 @@ describe('assetInputSchema', () => {
       category: 'savings',
       currentValue: -1,
       currency: 'KRW',
-      ownerId: '11111111-1111-1111-1111-111111111111',
+      ownerId: '11111111-1111-4111-8111-111111111111',
     });
 
     expect(result.success).toBe(false);
