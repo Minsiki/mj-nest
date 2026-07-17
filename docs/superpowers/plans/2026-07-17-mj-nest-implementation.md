@@ -4,12 +4,13 @@
 
 **Goal:** Build MJ Nest, a two-person (couple) web app for tracking assets (cash/savings, stocks/funds/ETFs, real estate), viewing a net worth dashboard, and charting net worth over time.
 
-**Architecture:** Next.js 14 (App Router, TypeScript) deployed on Vercel, backed by Supabase (Postgres + Auth + Row Level Security). Business logic (validation, aggregation) is written as pure, framework-free functions so it can be unit tested without a live database; a small repository interface isolates Supabase calls so Server Actions can be integration-tested with a fake.
+**Architecture:** Next.js (App Router, TypeScript) deployed on Vercel, backed by Supabase (Postgres + Auth + Row Level Security). Business logic (validation, aggregation) is written as pure, framework-free functions so it can be unit tested without a live database; a small repository interface isolates Supabase calls so Server Actions can be integration-tested with a fake.
 
-**Tech Stack:** Next.js 14 (App Router), TypeScript, React 18, @supabase/supabase-js, @supabase/ssr, zod, Recharts, Vitest.
+**Tech Stack:** Next.js 16 (App Router), TypeScript, React 19, @supabase/supabase-js, @supabase/ssr, zod, Recharts, Vitest.
 
 ## Global Constraints
 
+- Next.js/React versions are whatever `create-next-app@latest` installed in Task 1 (Next 16.2.10 / React 19.2.4 as of this writing) — do not pin back to Next 14/React 18. All plan code that reads route params or search params already treats them as `Promise<...>` and `await`s them (see Task 5's `searchParams`, Task 11's `params`), and the Supabase server client already `await`s `cookies()` (Task 2) — both are required by Next 15+'s async dynamic-APIs change, so no further adjustment is needed for this version.
 - Data entry is manual only in this phase — no bank/brokerage API integration (spec: "범위 밖").
 - Default currency is `'KRW'` on every asset.
 - Single shared family space: any authenticated user (Minsik or Jieun) can read/write all assets — no per-user role separation or permission levels.
@@ -27,7 +28,7 @@
 - Create: `vitest.config.ts`
 
 **Interfaces:**
-- Produces: a running Next.js 14 App Router project with `@/*` → `./src/*` path alias, and `npm run test` wired to Vitest.
+- Produces: a running Next.js App Router project (whatever `create-next-app@latest` installs) with `@/*` → `./src/*` path alias, and `npm run test` wired to Vitest.
 
 - [ ] **Step 1: Scaffold the Next.js app**
 
