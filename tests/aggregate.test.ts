@@ -68,4 +68,19 @@ describe('computeNetWorthTrend', () => {
   it('히스토리가 없으면 빈 배열을 반환한다', () => {
     expect(computeNetWorthTrend([])).toEqual([]);
   });
+
+  it('특정 자산이 나중에 등장하면 그 이전 버킷에서는 제외된다', () => {
+    const history: HistoryPoint[] = [
+      { assetId: 'a1', value: 1000, recordedAt: '2026-01-01T00:00:00.000Z' },
+      { assetId: 'a2', value: 500, recordedAt: '2026-01-01T00:00:00.000Z' },
+      { assetId: 'a3', value: 300, recordedAt: '2026-02-01T00:00:00.000Z' },
+    ];
+
+    const result = computeNetWorthTrend(history);
+
+    expect(result).toEqual([
+      { date: '2026-01-01', totalValue: 1500 },
+      { date: '2026-02-01', totalValue: 1800 },
+    ]);
+  });
 });
