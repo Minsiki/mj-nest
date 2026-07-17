@@ -28,15 +28,28 @@ export function UpdateValueForm({
           router.refresh();
         });
       }}
+      className="mt-3 flex flex-wrap items-center gap-2"
     >
-      <label>
-        새 값 (원)
-        <input type="number" name="value" min="0" defaultValue={currentValue} required />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={isPending}>
-        {isPending ? '저장 중...' : '값 수정'}
+      <input
+        type="number"
+        name="value"
+        min="0"
+        defaultValue={currentValue}
+        required
+        className="flex-1 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-blue-500"
+      />
+      <button
+        type="submit"
+        disabled={isPending}
+        className="rounded-2xl bg-blue-500 px-5 py-3 text-sm font-bold text-white transition-colors active:bg-blue-600 disabled:opacity-50"
+      >
+        {isPending ? '저장 중' : '수정'}
       </button>
+      {error && (
+        <p role="alert" className="mt-1 w-full basis-full text-xs font-medium text-red-500">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

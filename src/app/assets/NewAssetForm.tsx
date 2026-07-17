@@ -13,6 +13,9 @@ const categoryOptions = [
   { value: 'other', label: '기타' },
 ] as const;
 
+const inputClass =
+  'rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-blue-500';
+
 export function NewAssetForm({ owners }: { owners: Owner[] }) {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -40,42 +43,75 @@ export function NewAssetForm({ owners }: { owners: Owner[] }) {
           router.refresh();
         });
       }}
+      className="mt-4 flex flex-col gap-3"
     >
-      <label>
-        이름
-        <input type="text" name="name" required />
-      </label>
-      <label>
-        카테고리
-        <select name="category" required>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="name" className="text-xs font-medium text-gray-500">
+          이름
+        </label>
+        <input id="name" type="text" name="name" required className={inputClass} placeholder="예: 주택청약" />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="category" className="text-xs font-medium text-gray-500">
+          카테고리
+        </label>
+        <select id="category" name="category" required className={inputClass}>
           {categoryOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        현재 값 (원)
-        <input type="number" name="currentValue" min="0" required />
-      </label>
-      <label>
-        소유자
-        <select name="ownerId" required>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="currentValue" className="text-xs font-medium text-gray-500">
+          현재 값 (원)
+        </label>
+        <input
+          id="currentValue"
+          type="number"
+          name="currentValue"
+          min="0"
+          required
+          className={inputClass}
+          placeholder="0"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="ownerId" className="text-xs font-medium text-gray-500">
+          소유자
+        </label>
+        <select id="ownerId" name="ownerId" required className={inputClass}>
           {owners.map((owner) => (
             <option key={owner.id} value={owner.id}>
               {owner.displayName}
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        메모
-        <input type="text" name="notes" />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={isPending}>
-        {isPending ? '저장 중...' : '등록'}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="notes" className="text-xs font-medium text-gray-500">
+          메모
+        </label>
+        <input id="notes" type="text" name="notes" className={inputClass} placeholder="선택 사항" />
+      </div>
+
+      {error && (
+        <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm font-medium text-red-500">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={isPending}
+        className="mt-2 rounded-2xl bg-blue-500 py-3.5 text-sm font-bold text-white transition-colors active:bg-blue-600 disabled:opacity-50"
+      >
+        {isPending ? '저장 중...' : '등록하기'}
       </button>
     </form>
   );
